@@ -1,0 +1,20 @@
+MI ECONOMÍA — versión inicial 1.0
+
+Contenido:
+- index.html: aplicación
+- manifest.webmanifest: configuración instalable
+- sw.js: caché para funcionamiento sin conexión
+- icon-192.png e icon-512.png: iconos
+
+IMPORTANTE:
+Para instalarla como PWA y habilitar el funcionamiento offline, estos archivos deben publicarse en una dirección HTTPS.
+No abras index.html directamente desde el gestor de archivos esperando que aparezca "Instalar": los service workers requieren un origen seguro (HTTPS o localhost).
+
+Privacidad:
+- No se integra publicidad, analítica, seguimiento ni llamadas a servidores.
+- No solicita permisos del dispositivo.
+- Los movimientos y categorías se guardan en localStorage del navegador.
+- Exporta periódicamente una copia JSON desde la sección "Copia de seguridad".
+- Borrar los datos del navegador puede borrar los datos de la app; conserva copias.
+
+Esta es una primera versión. Recomendación: prueba primero con datos ficticios y guarda una copia antes de introducir datos reales.
