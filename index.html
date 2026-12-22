@@ -32,6 +32,8 @@ label{display:block;font-size:13px;font-weight:650;margin:12px 0 6px}input,selec
 .barline{height:9px;background:#edf1ed;border-radius:9px;overflow:hidden;margin-top:6px}.barline span{display:block;height:100%;background:#4a9870;border-radius:9px}
 .chartwrap{margin:8px 0 16px}.donutchart{display:block;width:calc(100% + 28px);max-width:580px;height:auto;margin:0 auto 16px;position:relative;left:-14px;font-family:inherit}.chart-name{font-size:13.5px;font-weight:650;fill:var(--ink)}.chart-percent{font-size:13px;font-weight:650;fill:var(--green)}.chart-caption{font-size:13px;fill:var(--muted)}.chart-total{font-weight:750;fill:var(--ink)}.chart-leader{fill:none;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .legend{margin:0 0 12px;border-top:1px solid var(--line)}.legendrow{display:grid;grid-template-columns:10px minmax(0,1fr) auto auto;align-items:baseline;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}.legendname{overflow-wrap:anywhere}.legendpercent{color:var(--muted);white-space:nowrap}.legendrow .amount{min-width:74px;text-align:right}.swatch{width:10px;height:10px;border-radius:3px}
+.comparison-controls{margin-bottom:14px}.cmp-intro{margin:0 0 12px;line-height:1.45}.cmp-status:empty{display:none}.cmp-group[hidden]{display:none}.cmp-rows{display:grid;gap:10px}.cmp-metric{border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}.cmp-metric h3{margin:0 0 8px;overflow-wrap:anywhere}.cmp-values{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}.cmp-values div{min-width:0}.cmp-values dt,.cmp-difference span{font-size:12px;color:var(--muted)}.cmp-values dd{margin:2px 0 0;font-weight:650;overflow-wrap:anywhere}.cmp-difference{border-top:1px solid var(--line);margin-top:9px;padding-top:7px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.cmp-difference span{display:block;margin-top:2px}.cmp-difference strong{font-size:15px;overflow-wrap:anywhere}.cmp-foot{margin:12px 0 0;line-height:1.45}
+@media(min-width:550px){.cmp-rows{grid-template-columns:repeat(2,minmax(0,1fr))}.comparison-controls select{max-width:220px}}
 @media(min-width:490px){.donutchart{width:100%;left:auto}}
 @media(min-width:600px){main{padding:20px}.modal{align-items:center}.sheet{border-radius:22px}.bottom{padding-left:calc((100% - 680px)/2 + 20px);padding-right:calc((100% - 680px)/2 + 20px)}}
 </style>
@@ -48,7 +50,7 @@ label{display:block;font-size:13px;font-weight:650;margin:12px 0 6px}input,selec
 </header>
 <main>
 <nav>
- <button class="active" data-tab="home">Resumen</button><button data-tab="movements">Movimientos</button><button data-tab="categories">Categorías</button><button data-tab="reports">Informes</button><button data-tab="backup">Copia de seguridad</button>
+ <button class="active" data-tab="home">Resumen</button><button data-tab="comparison">Comparativa</button><button data-tab="movements">Movimientos</button><button data-tab="categories">Categorías</button><button data-tab="reports">Informes</button><button data-tab="backup">Copia de seguridad</button>
 </nav>
 <section id="home" class="panel active">
  <div class="card"><div class="row"><h2>Últimos movimientos</h2><span class="small" id="movementCount"></span></div><div id="recentList"></div></div>
@@ -64,12 +66,29 @@ label{display:block;font-size:13px;font-weight:650;margin:12px 0 6px}input,selec
  <div class="card"><h2>Balance del mes</h2><div id="reportTotals"></div></div>
  <div class="card"><h2>Gastos por categoría</h2><div id="categoryReport"></div></div>
 </section>
+<section id="comparison" class="panel">
+ <div class="card comparison-controls">
+  <h2>Comparativa entre años</h2>
+  <p class="small cmp-intro" id="comparisonIntro"></p>
+  <label for="comparisonYear">Año anterior</label><select id="comparisonYear" aria-describedby="comparisonIntro"></select>
+  <div id="comparisonStatus" class="empty cmp-status" role="status"></div>
+ </div>
+ <div class="card cmp-group" id="comparisonTotalsCard" hidden>
+  <h2>Totales del mes</h2>
+  <div class="cmp-rows" id="comparisonTotals"></div>
+  <p class="small cmp-foot" id="comparisonNote"></p>
+ </div>
+ <div class="card cmp-group" id="comparisonCategoriesCard" hidden>
+  <h2>Categorías de gasto en común</h2>
+  <div class="cmp-rows" id="comparisonCategories"></div>
+ </div>
+</section>
 <section id="backup" class="panel">
  <div class="card"><h2>Tus datos están en este dispositivo</h2><p class="small">No se envían a ningún servidor. Guarda una copia de seguridad periódicamente para poder recuperar tus movimientos si cambias de móvil o borras los datos del navegador.</p>
  <button class="primary full" id="exportBtn">Exportar copia de seguridad</button>
  <label for="importFile">Restaurar una copia de seguridad</label><input id="importFile" type="file" accept="application/json,.json">
  <div class="notice" style="margin-top:14px">La copia se descarga como un archivo JSON. Guárdalo en un lugar seguro. La restauración sustituirá los datos actuales por los de la copia.</div></div>
- <div class="card"><h2>Privacidad</h2><p class="small">Esta aplicación no solicita acceso a contactos, cámara, micrófono, ubicación ni sensores. No incluye publicidad, analítica ni conexión a cuentas. Para funcionar sin conexión, primero debe abrirse e instalarse desde una dirección segura (HTTPS).</p><p class="small" id="appVersion">Versión 1.0 · Almacenamiento local</p></div>
+ <div class="card"><h2>Privacidad</h2><p class="small">Esta aplicación no solicita acceso a contactos, cámara, micrófono, ubicación ni sensores. No incluye publicidad, analítica ni conexión a cuentas. Para funcionar sin conexión, primero debe abrirse e instalarse desde una dirección segura (HTTPS).</p><p class="small" id="appVersion">Versión 1.1 · Almacenamiento local</p></div>
 </section>
 </main>
 <div class="bottom"><button class="primary" id="newMovement">＋ Añadir movimiento</button></div>
@@ -183,6 +202,57 @@ function renderCategoryReport(items,total){
   const totalSize=Math.min(23,Math.floor(23*(2*(radius-ring/2)-12)/chartMeasure.measureText(totalText).width));
   $('categoryReport').innerHTML=`<div class="chartwrap"><svg class="donutchart" viewBox="0 0 ${width} ${height}" aria-hidden="true" focusable="false">${slices}${callouts.map(g=>g.line).join('')}<text x="${cx}" y="${cy-7}" text-anchor="middle" class="chart-caption">Gastos</text><text x="${cx}" y="${cy+19}" text-anchor="middle" class="chart-total" font-size="${totalSize}">${totalText}</text>${callouts.map(g=>g.text).join('')}</svg><div class="legend">${segments.map(g=>`<div class="legendrow"><span class="swatch" style="background:${g.color}" aria-hidden="true"></span><span class="legendname">${esc(g.name)}</span><span class="legendpercent">${g.pct}</span><b class="amount">${fmt(g.value)}</b></div>`).join('')}</div><div class="small">Porcentaje de cada categoría sobre el total de gastos del mes.</div></div>`;
 }
+let comparisonYear=null;
+const diffEuro=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',signDisplay:'exceptZero'});
+const diffPercent=new Intl.NumberFormat('es-ES',{style:'percent',signDisplay:'exceptZero',maximumFractionDigits:1});
+function comparisonBreakdown(items){
+  const result={income:0,expense:0,categories:new Map()};
+  for(const t of items){
+    if(t.kind!=='income'&&t.kind!=='expense')continue;
+    const cents=Math.round(t.amount*100);
+    if(!Number.isFinite(cents))continue;
+    result[t.kind]+=cents;
+    if(t.kind==='expense'&&t.categoryId)result.categories.set(t.categoryId,(result.categories.get(t.categoryId)||0)+cents);
+  }
+  return result;
+}
+function comparisonMetric(label,year,priorYear,current,prior){
+  const delta=current-prior;
+  const percent=prior===0?'No calculable':diffPercent.format(delta/prior);
+  return `<article class="cmp-metric"><h3>${esc(label)}</h3><dl class="cmp-values">
+    <div><dt>${year}</dt><dd>${fmt(current/100)}</dd></div><div><dt>${priorYear}</dt><dd>${fmt(prior/100)}</dd></div>
+  </dl><div class="cmp-difference"><div><strong>${diffEuro.format(delta/100)}</strong><span>Diferencia</span></div><div><strong>${percent}</strong><span>Variación porcentual</span></div></div></article>`;
+}
+function renderComparison(items){
+  const [year,month]=selectedMonth.split('-').map(Number), previousMonths=new Map();
+  for(const t of state.transactions){
+    if(typeof t.date!=='string')continue;
+    const [ty,tm]=monthKey(t.date).split('-').map(Number);
+    if(Number.isInteger(ty)&&ty>0&&ty<year&&tm===month){
+      if(!previousMonths.has(ty))previousMonths.set(ty,[]);
+      previousMonths.get(ty).push(t);
+    }
+  }
+  const years=[...previousMonths.keys()].sort((a,b)=>b-a);
+  if(!years.includes(comparisonYear))comparisonYear=years[0]??null;
+  const picker=$('comparisonYear');
+  picker.replaceChildren(...(years.length?years.map(y=>new Option(y,y)): [new Option('Sin años disponibles','')]));
+  picker.disabled=!years.length;
+  picker.value=comparisonYear??'';
+  $('comparisonIntro').textContent=`Mes de referencia: ${monthName()}. Cambia el mes con las flechas de arriba.`;
+  const available=items.length>0&&comparisonYear!==null;
+  $('comparisonTotalsCard').hidden=!available;
+  $('comparisonCategoriesCard').hidden=!available;
+  $('comparisonStatus').textContent=!items.length?'No hay movimientos en el mes seleccionado. Elige otro mes.':(!years.length?'No hay movimientos en este mismo mes de años anteriores.':'');
+  if(!available)return;
+  const current=comparisonBreakdown(items), prior=comparisonBreakdown(previousMonths.get(comparisonYear));
+  const metric=(label,a,b)=>comparisonMetric(label,year,comparisonYear,a,b);
+  $('comparisonTotals').innerHTML=metric('Ingresos',current.income,prior.income)+metric('Gastos',current.expense,prior.expense);
+  $('comparisonNote').textContent=(selectedMonth===monthKey(today())?'El mes actual aún no ha terminado. Se compara lo registrado en ambos meses, sin ajustar por día. ':'Se compara lo registrado en cada mes. ')+(prior.income===0||prior.expense===0?'Si el importe del año anterior es 0 €, no se puede calcular el porcentaje.':'El porcentaje se calcula sobre el importe del año anterior.');
+  const matched=state.categories.filter(c=>current.categories.has(c.id)&&prior.categories.has(c.id))
+     .sort((a,b)=>current.categories.get(b.id)-current.categories.get(a.id)||a.name.localeCompare(b.name,'es'));
+  $('comparisonCategories').innerHTML=matched.map(c=>metric(c.name,current.categories.get(c.id),prior.categories.get(c.id))).join('')||'<p class="small" style="margin:0">No hay categorías con gastos en ambos meses.</p>';
+}
 function render(){ $('monthLabel').textContent=monthName();let t=totals();$('incomeTotal').textContent=fmt(t.inc);$('expenseTotal').textContent=fmt(t.exp);$('balanceTotal').textContent=fmt(t.bal);$('balanceTotal').style.color=t.bal<0?'#ffd0d0':'#fff';
 let items=monthTransactions();$('movementCount').textContent=items.length+' movimientos';$('allCount').textContent=items.length+' movimientos';$('recentList').innerHTML=listHTML([...items].sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created).slice(0,5));$('allList').innerHTML=listHTML(items);
 let fixed=items.filter(x=>x.kind==='expense'&&x.classification==='fixed').reduce((s,x)=>s+x.amount,0),extra=items.filter(x=>x.kind==='expense'&&x.classification==='extra').reduce((s,x)=>s+x.amount,0);
@@ -190,6 +260,7 @@ $('typeSummary').innerHTML=`<div class="row"><span>Gastos fijos</span><b>${fmt(f
 $('categoryList').innerHTML=state.categories.length?state.categories.map(c=>`<div class="category row"><span>${esc(c.name)}</span><span class="actions" style="margin:0"><button class="secondary" data-cat-edit="${c.id}">Editar</button><button class="danger" data-cat-del="${c.id}">Borrar</button></span></div>`).join(''):'<div class="empty">Todavía no has creado categorías.</div>';
 $('reportTotals').innerHTML=`<div class="row"><span>Ingresos</span><b class="income">${fmt(t.inc)}</b></div><div class="row" style="margin-top:9px"><span>Gastos fijos</span><b>${fmt(fixed)}</b></div><div class="row" style="margin-top:9px"><span>Gastos extras</span><b>${fmt(extra)}</b></div><div class="row" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)"><b>Balance</b><b>${fmt(t.bal)}</b></div>`;
 renderCategoryReport(items,t.exp);
+if(activeTab==='comparison')renderComparison(items);
 $('category').innerHTML=state.categories.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');$('category').disabled=!state.categories.length;
 document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===activeTab));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===activeTab));
 }
@@ -198,6 +269,7 @@ function setKind(k){kind=k;document.querySelectorAll('[data-kind]').forEach(b=>b
 function setClass(c){classification=c;document.querySelectorAll('[data-class]').forEach(b=>b.classList.toggle('selected',b.dataset.class===c))}
 function openCategory(c){$('categoryModal').classList.add('open');$('categoryForm').reset();$('categoryEditId').value=c?.id||'';$('categoryName').value=c?.name||'';$('categoryFormTitle').textContent=c?'Editar categoría':'Nueva categoría'}
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{activeTab=b.dataset.tab;render()}));
+$('comparisonYear').onchange=()=>{comparisonYear=Number($('comparisonYear').value);renderComparison(monthTransactions())};
 $('prevMonth').onclick=()=>{let [y,m]=selectedMonth.split('-').map(Number);let d=new Date(y,m-2,1);selectedMonth=monthKey(`${d.getFullYear()}-${pad(d.getMonth()+1)}-01`);render()};
 $('nextMonth').onclick=()=>{let [y,m]=selectedMonth.split('-').map(Number);let d=new Date(y,m,1);selectedMonth=monthKey(`${d.getFullYear()}-${pad(d.getMonth()+1)}-01`);render()};
 $('newMovement').onclick=()=>{if(!state.categories.length){/* incomes can still be entered */}openMovement()};
